@@ -1,0 +1,13 @@
+[versions]
+# Gradle Plugins
+indra = "4.2.0-SNAPSHOT"
+gitSimpleSemver = "2.5.0"
+checkstyle = "14.4.0"
+
+[plugins]
+indra = { id = "net.kyori.indra", version.ref = "indra" }
+indraPublishing = { id = "net.kyori.indra.publishing", version.ref = "indra" }
+gitSimpleSemver = { id = "dev.hboyd.git-simple-semver", version.ref = "gitSimpleSemver" }
+
+[libraries]
+checkstyle = { group = "com.puppycrawl.tools", name = "checkstyle", version.ref = "checkstyle" }
