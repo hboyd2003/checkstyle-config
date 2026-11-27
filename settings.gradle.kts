@@ -39,3 +39,6 @@ pluginManagement {
         }
     }
 }
+
+include("checkstyle-config-gradle-plugin")
+project(":checkstyle-config-gradle-plugin").projectDir = file("gradle-plugin")

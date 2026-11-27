@@ -1,9 +1,12 @@
+import net.kyori.indra.IndraExtension
+
 plugins {
     `java-library`
     `maven-publish`
     checkstyle
     alias(libs.plugins.indra)
     alias(libs.plugins.indraPublishing)
+    alias(libs.plugins.indraPublishingGradlePlugin) apply false
     alias(libs.plugins.gitSimpleSemver)
 }
 
@@ -13,40 +16,53 @@ dependencies {
     implementation(libs.checkstyle)
 }
 
-indra {
-    javaVersions {
-        target(21)
-    }
+val sharedConfig = file("src/main/resources/dev/hboyd/checkstyle/checkstyle.xml")
+val checkstyleVersion = libs.versions.checkstyle.get()
 
-    github("hboyd2003", "checkstyle") {
-        ci(true)
-        publishing(false)
-    }
+allprojects {
+    plugins.withId("net.kyori.indra") {
+        extensions.configure<IndraExtension> {
+            javaVersions {
+                target(21)
+            }
 
-    publishReleasesTo("hboydDev", "https://repo.hboyd.dev/releases")
-    publishSnapshotsTo("hboydDev", "https://repo.hboyd.dev/snapshots")
+            github("hboyd2003", "checkstyle-config") {
+                ci(true)
+                publishing(false)
+            }
 
-    lgpl3OrLaterLicense()
+            publishReleasesTo("hboydDev", "https://repo.hboyd.dev/releases")
+            publishSnapshotsTo("hboydDev", "https://repo.hboyd.dev/snapshots")
 
-    signWithKeyFromPrefixedProperties("hboyd")
+            lgpl3OrLaterLicense()
 
-    configurePublications {
-        pom {
-            developers {
-                developer {
-                    id = "hboyd"
-                    timezone = "America/New_York"
+            signWithKeyFromPrefixedProperties("hboyd")
+
+            configurePublications {
+                pom {
+                    developers {
+                        developer {
+                            id = "hboyd"
+                            timezone = "America/New_York"
+                        }
+                    }
                 }
             }
+        }
+    }
+
+    // Every project is checked with the configuration it publishes
+    plugins.withId("checkstyle") {
+        extensions.configure<CheckstyleExtension> {
+            toolVersion = checkstyleVersion
+            config = resources.text.fromFile(sharedConfig)
+            maxWarnings = 0
         }
     }
 }
 
 checkstyle {
-    toolVersion = libs.versions.checkstyle.get()
-    config = resources.text.fromFile("src/main/resources/dev/hboyd/checkstyle/checkstyle.xml")
     configDirectory = layout.projectDirectory.dir("src/fixtures")
-    maxWarnings = 0
 }
 
 // Validates the Checkstyle against a known good source
